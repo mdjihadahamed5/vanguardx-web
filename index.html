@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VanguardX | Global Autonomous Cyber Defense & XDR Engine</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.244.0/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-matrix: #020205;
+            --bg-surface-glass: rgba(6, 9, 20, 0.75);
+            --bg-card: #0b0d19;
+            --neon-blue: #00d2ff;
+            --neon-glow: rgba(0, 210, 255, 0.25);
+            --cyber-green: #00ffa3;
+            --cyber-red: #ff3e6c;
+            --text-pure: #ffffff;
+            --text-muted: #64748b;
+            --text-subtle: #94a3b8;
+            --border-cyber: rgba(0, 210, 255, 0.2);
+            --border-soft: rgba(255, 255, 255, 0.03);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, h4, .logo-text, .matrix-btn {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-matrix);
+            color: var(--text-subtle);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Live Matrix Canvas Background */
+        #matrix-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* Cyber Grid Overlay */
+        .cyber-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(18, 24, 38, 0.3) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(18, 24, 38, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-matrix); }
+        ::-webkit-scrollbar-thumb { background: var(--border-cyber); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-blue); }
+
+        /* Navigation Bar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 6%;
+            background: var(--bg-surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-cyber);
+            position: fixed;
+            width: 100%; top: 0; z-index: 1000;
+        }
+
+        .logo-text {
+            font-size: 1.5rem; font-weight: 700; letter-spacing: 2px;
+            color: var(--text-pure); display: flex; align-items: center; gap: 10px;
+        }
+
+        .logo-text span { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-glow); }
+
+        .nav-container { display: flex; align-items: center; gap: 2rem; }
+
+        .menu-items { display: flex; gap: 2.5rem; list-style: none; }
+        .menu-items a {
+            color: var(--text-subtle); text-decoration: none; font-size: 0.95rem;
+            font-weight: 500; transition: var(--transition); position: relative;
+            padding: 0.5rem 0;
+        }
+        .menu-items a::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+            background: var(--neon-blue); transition: var(--transition);
+        }
+        .menu-items a:hover { color: var(--text-pure); }
+        .menu-items a:hover::after { width: 100%; }
+
+        /* Mobile Menu Toggle Button */
+        .mobile-toggle { display: none; background: none; border: none; color: var(--text-pure); cursor: pointer; }
+
+        /* Premium Actions */
+        .matrix-btn {
+            background: linear-gradient(90deg, rgba(0,114,255,0.2), rgba(0,210,255,0.2));
+            color: var(--neon-blue); padding: 0.7rem 1.8rem; border-radius: 4px;
+            text-decoration: none; font-weight: 600; font-size: 0.85rem; letter-spacing: 1px;
+            border: 1px solid var(--border-cyber); text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.1); transition: var(--transition);
+            cursor: pointer;
+        }
+        .matrix-btn:hover {
+            background: linear-gradient(90deg, #0072ff, var(--neon-blue));
+            color: var(--text-pure); box-shadow: 0 0 25px var(--neon-glow);
+            transform: translateY(-2px); border-color: transparent;
+        }
+
+        /* Hero Area */
+        .hero-viewport {
+            min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr;
+            align-items: center; padding: 6rem 6% 2rem 6%; gap: 4rem;
+            background: radial-gradient(circle at 80% 40%, rgba(0, 210, 255, 0.05) 0%, transparent 60%);
+        }
+
+        .status-pill {
+            background: rgba(0, 210, 255, 0.05); border: 1px solid var(--border-cyber);
+            color: var(--neon-blue); padding: 0.5rem 1.2rem; border-radius: 4px;
+            font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 2px; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 2rem;
+        }
+
+        .status-pill .pulse-indicator {
+            width: 8px; height: 8px; background-color: var(--cyber-green);
+            border-radius: 50%; box-shadow: 0 0 10px var(--cyber-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .hero-left h1 {
+            font-size: 4.5rem; font-weight: 700; line-height: 1.05;
+            color: var(--text-pure); margin-bottom: 1.5rem; letter-spacing: -1px;
+        }
+        .hero-left h1 span {
+            background: linear-gradient(to right, #ffffff, var(--neon-blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-left p { font-size: 1.2rem; line-height: 1.7; margin-bottom: 2.5rem; color: var(--text-subtle); }
+
+        /* Dynamic Visual Panel (Interactive Threat Map Interface) */
+        .hero-right-visual {
+            background: #070913; border: 1px solid var(--border-cyber);
+            border-radius: 8px; height: 480px; position: relative; overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6); display: flex; flex-direction: column;
+        }
+        .visual-header {
+            background: rgba(255,255,255,0.02); padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center;
+        }
+        .visual-title { font-size: 0.75rem; font-weight: 700; color: var(--text-pure); letter-spacing: 1.5px; text-transform: uppercase; }
+        .window-dots { display: flex; gap: 6px; }
+        .window-dots span { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #2e3440;}
+        .window-dots span:nth-child(1) { background: var(--cyber-red); }
+        .window-dots span:nth-child(2) { background: #ffbc2e; }
+        .window-dots span:nth-child(3) { background: var(--cyber-green); }
+
+        .map-projection {
+            flex: 1; position: relative;
+            background: radial-gradient(circle at center, rgba(0, 210, 255, 0.03) 0%, transparent 70%);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .radar-sweep {
+            position: absolute; width: 350px; height: 350px;
+            border: 1px solid rgba(0, 210, 255, 0.08); border-radius: 50%;
+        }
+        .radar-sweep::before {
+            content: ''; position: absolute; width: 100%; height: 100%;
+            border-radius: 50%; background: conic-gradient(from 0deg, transparent 50%, rgba(0, 210, 255, 0.15) 100%);
+            animation: rotateRadar 4s linear infinite;
+        }
+        @keyframes rotateRadar { to { transform: rotate(360deg); } }
+
+        .threat-node {
+            position: absolute; width: 6px; height: 6px; background: var(--cyber-red);
+            border-radius: 50%; box-shadow: 0 0 12px var(--cyber-red);
+            animation: blip 1.5s infinite ease-out;
+        }
+        @keyframes blip { 0% { box-shadow: 0 0 0 0 rgba(255, 62, 108, 0.7); } 100% { box-shadow: 0 0 0 10px rgba(255, 62, 108, 0); } }
+
+        /* Live Terminal Simulation */
+        .terminal-panel {
+            background: #04060f; border-top: 1px solid var(--border-soft);
+            padding: 1.5rem 6%; font-family: 'monospace';
+        }
+        .terminal-wrapper {
+            background: #020307; border: 1px solid var(--border-cyber);
+            border-radius: 6px; padding: 1.25rem; height: 150px; overflow-y: auto;
+            color: var(--cyber-green); font-size: 0.85rem; font-family: 'Courier New', monospace;
+        }
+        .terminal-line { margin-bottom: 0.4rem; display: flex; gap: 10px; }
+        .terminal-line .timestamp { color: var(--text-muted); }
+        .terminal-line .success { color: var(--cyber-green); }
+        .terminal-line .warning { color: var(--cyber-red); }
+
+        /* Telemetry Statistics Grid */
+        .telemetry-strip {
+            background: var(--bg-card); border-top: 1px solid var(--border-soft);
+            border-bottom: 1px solid var(--border-soft); padding: 4rem 6%;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 3rem;
+        }
+        .telemetry-node h3 { font-size: 3.2rem; color: var(--text-pure); font-weight: 700; line-height: 1; }
+        .telemetry-node h3 span { color: var(--neon-blue); }
+        .telemetry-node p { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-top: 0.6rem; font-weight: 600; }
+
+        /* Capabilities Grid */
+        .panel-padding { padding: 8rem 6%; }
+        .panel-intro { text-align: center; max-width: 800px; margin: 0 auto 5rem; }
+        .panel-intro h2 { font-size: 3rem; color: var(--text-pure); font-weight: 700; margin-bottom: 1.25rem; }
+        .panel-intro h2 span { color: var(--neon-blue); }
+        .panel-intro p { font-size: 1.1rem; color: var(--text-subtle); }
+
+        .capabilities-matrix {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;
+        }
+        .matrix-card {
+            background: var(--bg-card); border: 1px solid var(--border-soft);
+            border-radius: 6px; padding: 3rem 2.25rem; transition: var(--transition);
+            position: relative; overflow: hidden;
+        }
+        .matrix-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            transform: translateX(-100%); transition: var(--transition);
+        }
+        .matrix-card:hover {
+            border-color: var(--border-cyber); transform: translateY(-5px);
+            background: rgba(11, 13, 25, 0.9); box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .matrix-card:hover::before { transform: translateX(100%); transition: 0.8s; }
+
+        .matrix-icon-wrapper {
+            width: 52px; height: 52px; background: rgba(0, 210, 255, 0.03);
+            border-radius: 4px; display: flex; align-items: center; justify-content: center;
+            color: var(--neon-blue); margin-bottom: 2rem; border: 1px solid rgba(0, 210, 255, 0.1);
+            transition: var(--transition);
+        }
+        .matrix-card:hover .matrix-icon-wrapper {
+            color: var(--text-pure); background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-glow);
+        }
+        .matrix-card h3 { color: var(--text-pure); font-size: 1.3rem; margin-bottom: 0.85rem; font-weight: 600; }
+        .matrix-card p { font-size: 0.95rem; line-height: 1.65; color: var(--text-subtle); }
+
+        /* Leadership Architecture View */
+        .sovereign-profile-panel { background: rgba(5, 7, 15, 0.6); border-top: 1px solid var(--border-soft); }
+        .split-profile-view {
+            display: grid; grid-template-columns: 420px 1fr; gap: 5rem; align-items: center;
+        }
+        .elite-dashboard-frame {
+            background: #05070e; border: 1px solid var(--border-cyber);
+            border-radius: 8px; padding: 3.5rem 2.5rem; text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7); position: relative;
+        }
+        .elite-dashboard-frame::after {
+            content: 'GLOBAL BOSS'; position: absolute; top: 1rem; right: 1rem;
+            font-size: 0.65rem; color: var(--cyber-green); font-family: monospace;
+            border: 1px solid var(--cyber-green); padding: 2px 6px; border-radius: 3px;
+        }
+        .premium-avatar-perimeter {
+            width: 160px; height: 160px; margin: 0 auto 2.5rem;
+            border-radius: 50%; padding: 3px; border: 1px solid var(--border-cyber);
+            position: relative; background: linear-gradient(180deg, var(--neon-blue), transparent);
+        }
+        .premium-avatar-internal {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: url('https://github.com/user-attachments/assets/52eab944-7dfa-411a-90b0-334efd499d96') center/cover no-repeat;
+        }
+        .elite-dashboard-frame h3 { color: var(--text-pure); font-size: 1.8rem; font-weight: 700; }
+        .elite-dashboard-frame .badge-title {
+            color: var(--cyber-green); font-size: 0.8rem; font-weight: 600;
+            letter-spacing: 2px; text-transform: uppercase; margin-top: 0.4rem; margin-bottom: 2.5rem;
+        }
+        .dashboard-spec-grid {
+            background: var(--bg-matrix); border-radius: 4px; padding: 1.25rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; border: 1px solid var(--border-soft);
+        }
+        .dashboard-spec-node { text-align: left; }
+        .dashboard-spec-node span { font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); display: block; letter-spacing: 1px; }
+        .dashboard-spec-node p { font-size: 0.9rem; color: var(--text-pure); font-weight: 600; margin-top: 4px; }
+
+        .narrative-block h4 { color: var(--neon-blue); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1.25rem; font-weight: 600; }
+        .narrative-block h2 { font-size: 3.2rem; color: var(--text-pure); font-weight: 700; margin-bottom: 2rem; line-height: 1.15; }
+        .narrative-block h2 span { color: var(--neon-blue); }
+        .narrative-block p { font-size: 1.15rem; line-height: 1.8; margin-bottom: 1.75rem; color: var(--text-subtle); }
+
+        /* Operational Footer Frame */
+        footer {
+            padding: 4rem 6%; border-top: 1px solid var(--border-soft);
+            display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2rem;
+            background: #020205; font-size: 0.9rem;
+        }
+        footer .branding { color: var(--text-pure); font-weight: 600; letter-spacing: 1px; }
+        footer .branding span { color: var(--neon-blue); }
+        .footer-tag { color: var(--neon-blue); font-size: 0.75rem; letter-spacing: 2px; font-weight: 600; text-align: right; }
+
+        /* Responsive Query System */
+        @media (max-width: 1200px) {
+            .hero-viewport { grid-template-columns: 1fr; text-align: center; padding-top: 8rem; }
+            .status-pill, .matrix-btn { margin-left: auto; margin-right: auto; }
+            .hero-right-visual { max-width: 600px; width: 100%; height: 380px; margin: 0 auto; }
+            .split-profile-view { grid-template-columns: 1fr; gap: 4rem; }
+            .elite-dashboard-frame { max-width: 420px; margin: 0 auto; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-left h1 { font-size: 2.8rem; }
+            .menu-items {
+                display: none; position: absolute; top: 100%; left: 0; width: 100%;
+                background: #070913; flex-direction: column; padding: 2rem;
+                gap: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-cyber);
+            }
+            .menu-items.active { display: flex; }
+            .mobile-toggle { display: block; }
+            .nav-container { gap: 1rem; }
+            .action-wrapper { display: none; }
+            footer { grid-template-columns: 1fr; text-align: center; gap: 1.5rem; }
+            .footer-tag { text-align: center; }
+        }
+        /* Organizational Architecture Section */
+.org-section { padding: 4rem 2%; text-align: center; color: var(--text-pure); }
+.tree { display: flex; flex-direction: column; align-items: center; }
+.level { display: flex; justify-content: center; margin-top: 2rem; position: relative; width: 100%; flex-wrap: wrap; }
+
+.node { background: var(--bg-card); border: 2px solid var(--border-cyber); padding: 1.5rem; width: 220px; border-radius: 12px; margin: 1rem; position: relative; }
+.avatar { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--neon-blue); margin: -4rem auto 1rem; background: #000; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.node h3 { font-size: 1rem; margin-top: 2rem; }
+.node p { font-size: 0.75rem; color: var(--neon-blue); margin: 0.5rem 0; text-transform: uppercase; }
+.node small { font-size: 0.7rem; color: var(--text-subtle); display: block; line-height: 1.4; }
+
+/* কালার কোডিং */
+.level-1 .node { border-color: #0072ff; }
+.level-2 .node { border-color: #ff9f1c; }
+.level-3 .node { border-color: #00ffa3; }
+
+/* রেসপন্সিভ গ্রিড */
+@media (max-width: 768px) {
+    .level { flex-direction: column; align-items: center; }
+    .node { width: 90%; }
+}
+/* Contact & Social Footer Styles */
+.footer-contact-area { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+    gap: 3rem; 
+    padding: 4rem 6%; 
+    border-top: 1px solid var(--border-soft);
+    background: #020205;
+}
+.contact-info h3 { color: var(--neon-blue); margin-bottom: 1.5rem; }
+.info-item { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; color: var(--text-subtle); }
+.social-links { display: flex; gap: 1.5rem; margin-top: 2rem; }
+.social-links a { color: var(--text-muted); transition: var(--transition); font-size: 1.5rem; }
+.social-links a:hover { color: var(--neon-blue); transform: translateY(-5px); }
+/* Footer Styles */
+.footer-container { padding: 4rem 6%; border-top: 1px solid var(--border-soft); background: #020205; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; }
+.contact-box h3 { color: var(--neon-blue); margin-bottom: 1.5rem; font-family: 'Space Grotesk'; }
+.footer-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; color: var(--text-subtle); }
+.social-icons-footer { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+.social-icons-footer a { color: var(--text-muted); font-size: 1.5rem; transition: var(--transition); }
+.social-icons-footer a:hover { color: var(--neon-blue); transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-bg"></canvas>
+    <div class="cyber-grid"></div>
+
+    <nav>
+        <div class="logo-text">
+            <i data-lucide="shield-alert" style="color: var(--neon-blue); filter: drop-shadow(0 0 5px var(--neon-glow));"></i>VANGUARD<span>X</span>
+        </div>
+        <div class="nav-container">
+            <ul class="menu-items" id="navMenu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#capabilities">Ecosystem Matrix</a></li>
+                <li><a href="#leadership">Sovereign Profile</a></li>
+            </ul>
+            <div class="action-wrapper">
+                <button class="matrix-btn">Initialize Core</button>
+            </div>
+            <button class="mobile-toggle" onclick="toggleMenu()">
+                <i data-lucide="menu" id="menuIcon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <section id="home" class="hero-viewport">
+        <div class="hero-left">
+            <div class="status-pill"><div class="pulse-indicator"></div> Global Grid Node Active</div>
+            <h1>Autonomous Defense For <span>The Next Enterprise Frontier.</span></h1>
+            <p>VanguardX engineers security architectures designed for absolute business sovereignty. Powered by zero-day discovery matrices and AI-orchestrated SOAR deployment, we neutralize operations before impact.</p>
+            <a href="#capabilities" class="matrix-btn" style="display: inline-block;">Explore Ecosystem Matrix</a>
+        </div>
+        
+        <div class="hero-right-visual">
+            <div class="visual-header">
+                <div class="visual-title">Global Threat Stream Projection</div>
+                <div class="window-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="map-projection" id="threatMap">
+                <div class="radar-sweep"></div>
+                </div>
+        </div>
+    </section>
+
+    <section class="terminal-panel">
+        <div class="terminal-wrapper" id="terminalLog">
+            <div class="terminal-line">
+                <span class="timestamp">[18:24:01]</span>
+                <span class="success">SYS // VanguardX XDR Core Initialization Success. Engine ready.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="telemetry-strip">
+        <div class="telemetry-node">
+            <h3 class="counter" data-target="24">100</h3>
+            <p>Monitoring Array Array (H/D)</p>
+        </div>
+        <div class="telemetry-node">
+            <h3>&lt;<span class="counter" data-target="8"></span>77</span>ms</h3>
+            <p>Threat Invalidation Latency</p>
+        </div>
+        <div class="telemetry-node">
+            <h3 class="counter" data-target="15">60</h3>
+            <p>Enterprise Core Modules</p>
+        </div>
+        <div class="telemetry-node">
+            <h3><span class="counter" data-target="100">70</span>%</h3>
+            <p>Exploit Identification Rate</p>
+        </div>
+    </section>
+
+    <section id="capabilities" class="panel-padding">
+        <div class="panel-intro">
+            <h2>The Defensive <span>Ecosystem Matrix</span></h2>
+            <p>An elite, unified suite of global cybersecurity protocols, custom software products, and advanced digital risk management platforms.</p>
+        </div>
+
+        <div class="capabilities-matrix">
+            <div class="matrix-card">
+               <div class="matrix-icon-wrapper">
+    <i data-lucide="activity"></i>
+</div>
+                <h3>Core VAPT & MDR</h3>
+                <p>Continuous network exploit testing, application risk analysis, and round-the-clock live SOC incident containment pipelines.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="cloud"></i></div>
+                <h3>Enterprise IT & Cloud</h3>
+                <p>Architecting secure high-velocity cloud migration vectors, modern DevSecOps frameworks, and hardened database topology.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="file-check"></i></div>
+                <h3>Compliance & Audit</h3>
+                <p>Structural compliance auditing for international standards, specializing in ISO 27001, PCI-DSS, HIPAA, and GDPR protocols.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="layers"></i></div>
+                <h3>Proprietary SaaS Engines</h3>
+                <p>Deployment access to automated dark web infrastructure monitors and signatureless predictive threat lookup tools.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="users"></i></div>
+                <h3>Awareness Simulations</h3>
+                <p>Targeted organizational social-engineering stress testing, simulation training, and behavioral payload analytics.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="eye"></i></div>
+                <h3>Dark Web Intelligence</h3>
+                <p>Proactive mapping of decentralized underground operations to detect credentials leakage and intercept corporate system compromises.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="swords"></i></div>
+                <h3>Adversary Emulation</h3>
+                <p>Unannounced full-scope advanced adversarial attacks crafted to measure and harden blue-team tactical discovery limits.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="cpu"></i></div>
+                <h3>AI & LLM Hardening</h3>
+                <p>Shielding consumer and internal neural systems from parameter poisoning vulnerabilities and complex prompt injection paths.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="code-2"></i></div>
+                <h3>White-Box Code Audits</h3>
+                <p>Thorough algorithmic execution parsing to spot design structural bugs, hidden backdoors, and logic leakages in development source code.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="terminal"></i></div>
+                <h3>Zero-Day Discovery</h3>
+                <p>Elite internal lab systems researching unknown vulnerabilities within foundational hypervisors and operating system kernels.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="component"></i></div>
+                <h3>Unified XDR Platform</h3>
+                <p>A central management cloud dashboard integrating automated AI-driven SOAR alerts to quarantine target zones instantly.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="link"></i></div>
+                <h3>Developer API Ecosystem</h3>
+                <p>Highly scalable high-performance engine connection interfaces and instant cloud infrastructure market distribution points.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="wifi"></i></div>
+                <h3>IoT & SCADA Hardening</h3>
+                <p>Advanced security engineering blueprints protecting manufacturing automation loops, industrial network routing, and firmware integrity.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="binary"></i></div>
+                <h3>Web3 Smart Contracts</h3>
+                <p>Rigorous algorithmic mathematical code evaluation models deployed to guarantee bulletproof protocol security on decentralized contracts.</p>
+            </div>
+            <div class="matrix-card">
+                <div class="matrix-icon-wrapper"><i data-lucide="radar"></i></div>
+                <h3>Continuous Exposure Mgmt</h3>
+                <p>Real-time dynamic visualization matrices that track and discover an enterprise's external internet-facing asset perimeter.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="leadership" class="panel-padding sovereign-profile-panel">
+        <div class="split-profile-view">
+            <div class="elite-dashboard-frame">
+                <div class="premium-avatar-perimeter">
+                    <div class="premium-avatar-internal"></div>
+                </div>
+                <h3>JiX</h3>
+                <div class="badge-title">FOUNDER & CEO</div>
+                
+                <div class="dashboard-spec-grid">
+                    <div class="dashboard-spec-node">
+                        <span>ROLE STATUS</span>
+                        <p>CEO & CHIEF ARCHITECTL</p> 
+                    </div>
+                    <div class="dashboard-spec-node">
+                        <span>OPERATIONS</span>
+                        <p>GLOBAL COMMAND & STRATEGY</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="narrative-block">
+                <h4>FOUNDING TENET</h4>
+                <h2>Defending the Digital Sovereign <span>with Absolute Resilience.</span></h2>
+                <p>Under the architectural direction of Founder JiX, VanguardX has scaled from an elite engineering hub into a definitive global standard for enterprise security infrastructure. By combining automated script compilation engines with advanced zero-day detection models, JiX ensures that modern networks execute countermeasures at machine-speed.</p>
+                <p style="color: var(--text-muted); font-style: italic; border-left: 2px solid var(--neon-blue); padding-left: 1.5rem;">"The current paradigm of waiting for a network alert before deploying teams is fundamentally flawed. True resilience requires that we establish automated telemetry layers, predict vector changes, and neutralize adversaries long before they map your internal perimeter."</p>
+            </div>
+        </div>
+    </section>
+       <section class="org-section" id="architecture">
+    <h2>Project Organizational Architecture: <span>Vanguard X</span></h2>
+    
+    <div class="tree">
+        <div class="level level-1">
+            <div class="node">
+                <div class="avatar"><img src="https://github.com/user-attachments/assets/f7d8db53-85fa-4def-9cc8-91a6e59a39b6" alt="Mr. Jihad"></div>
+                <h3>MR. JIHAD</h3>
+                <p>SOAR & VAPT Lead</p>
+                <small>Vision: Ensure digital sovereignty and implement automated security.</small>
+            </div>
+        </div>
+
+        <div class="level level-2">
+            <div class="node">
+                <div class="avatar"><img src="https://github.com/user-attachments/assets/059b437f-7171-4f56-b7ee-fe25a69c4891" alt="AKASH"></div>
+                <h3>AKASH KHAN</h3>
+                <p>Infrastructure & Networking Head</p>
+                <small>Vision: Maintain robust, secure, and scalable IT infrastructure.</small>
+            </div>
+            <div class="node">
+                <div class="avatar"><img src="https://github.com/user-attachments/assets/d48863fd-ca95-47d3-849a-0950888a448c" alt="DISA"></div>
+                <h3>DISA ISLAM</h3>
+                <p>Software Development Lead</p>
+                <small>Vision: Develop and maintain high-performance software.</small>
+            </div>
+        </div>
+
+        <div class="level level-3">
+            <div class="node">
+                <div class="avatar"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400" alt="Laila"></div>
+                <h3>Laila Hasan</h3>
+                <p>Hardware & Electronics Head</p>
+                <small>Vision: Seamless integration.</small>
+            </div>
+            <div class="node">
+                <div class="avatar"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="Omar"></div>
+                <h3>Omar Siddique</h3>
+                <p>QA & Testing Lead</p>
+                <small>Vision: Product reliability.</small>
+            </div>
+            <div class="node">
+                <div class="avatar"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400" alt="Nabila"></div>
+                <h3>Nabila Chowdhury</h3>
+                <p>R&D & Innovation Lead</p>
+                <small>Vision: Driving innovation.</small>
+            </div>
+            <div class="node">
+                <div class="avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400" alt="Tanvir"></div>
+                <h3>Tanvir Hossain</h3>
+                <p>Operations & Deployment Lead</p>
+                <small>Vision: Smooth deployment.</small>
+            </div>
+        </div>
+    </div>
+</section>
+    <footer>
+    <div class="footer-container">
+        <div class="contact-box">
+            <h3>Communication Terminal</h3>
+            <div class="footer-item"><i data-lucide="mail"></i> info.vanguardx.com@gmail.com</div>
+            <div class="footer-item"><i data-lucide="phone"></i> +880 1727 156368</div>
+            <div class="footer-item"><i data-lucide="map-pin"></i> 123 Cyber St, Dhaka, Bangladesh</div>
+        </div>
+        <div class="social-icons-footer">
+    <a href="#"><i class="fab fa-linkedin"></i></a>
+    <a href="#"><i class="fab fa-twitter"></i></a>
+    <a href="#"><i class="fab fa-github"></i></a>
+    <a href="#"><i class="fab fa-youtube"></i></a>
+    <a href="#"><i class="fab fa-facebook"></i></a>
+</div>
+    <div style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.8rem; background: #020205;">
+        &copy; 2026 VanguardX Global Inc. | Systems Engineered for Ultimate Resilience.
+    </div>
+        <div class="branding">VANGUARD<span>X</span> GLOBAL INC.</div>
+        <p style="color: var(--text-muted)">&copy; 2026 Systems Engineered for Ultimate Resilience.</p>
+        <div class="footer-tag">SECURE // UNYIELDING // AUTONOMOUS</div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // ১. আইকন রেন্ডার করা
+        function initIcons() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // ২. পেজ লোড হওয়ার পর সব ফাংশন চালু করা
+        window.addEventListener('load', () => {
+            initIcons();
+            startMatrix();
+            startCounters();
+            startThreatSimulation();
+        });
+
+        // ৩. মোবাইল মেনু লজিক
+        function toggleMenu() {
+            const menu = document.getElementById('navMenu');
+            const icon = document.getElementById('menuIcon');
+            menu.classList.toggle('active');
+            icon.setAttribute('data-lucide', menu.classList.contains('active') ? 'x' : 'menu');
+            initIcons();
+        }
+
+        // ৪. ম্যাট্রিক্স ইফেক্ট
+        function startMatrix() {
+            const canvas = document.getElementById('matrix-bg');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight;
+            const letters = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+            setInterval(() => {
+                ctx.fillStyle = 'rgba(2, 2, 5, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00ffa3';
+                ctx.font = fontSize + 'px monospace';
+                drops.forEach((drop, i) => {
+                    const text = letters[Math.floor(Math.random() * letters.length)];
+                    ctx.fillText(text, i * fontSize, drop * fontSize);
+                    if (drop * fontSize > canvas.height && Math.random() > 0.97) drops[i] = 0;
+                    drops[i]++;
+                });
+            }, 33);
+        }
+
+        // ৫. কাউন্টার অ্যানিমেশন
+        function startCounters() {
+            document.querySelectorAll('.counter').forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                let count = 0;
+                const update = () => {
+                    const speed = target / 50;
+                    count += speed;
+                    if (count < target) { 
+                        counter.innerText = Math.ceil(count); 
+                        setTimeout(update, 20); 
+                    } else { 
+                        counter.innerText = target; 
+                    }
+                };
+                update();
+            });
+        }
+
+        // ৬. থ্রেট ম্যাপ সিমুলেশন
+        function startThreatSimulation() {
+            const threatMap = document.getElementById('threatMap');
+            if (!threatMap) return;
+            setInterval(() => {
+                const node = document.createElement('div');
+                node.className = 'threat-node';
+                node.style.top = Math.random() * 80 + 10 + '%';
+                node.style.left = Math.random() * 80 + 10 + '%';
+                threatMap.appendChild(node);
+                setTimeout(() => node.remove(), 2000);
+            }, 2500);
+        }
+    </script>
+ </body>
+</html>
